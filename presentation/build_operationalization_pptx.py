@@ -24,57 +24,56 @@ PALE = RGBColor(0xF4, 0xF6, 0xF8)
 ROW_A = RGBColor(0xEE, 0xF4, 0xF1)  # EKC
 ROW_B = RGBColor(0xFD, 0xF6, 0xEE)  # Schwartz
 ROW_C = RGBColor(0xF8, 0xF1, 0xE7)
+ROW_D = RGBColor(0xF3, 0xEE, 0xF4)  # Policy skepticism
 LINE = RGBColor(0xD1, 0xD5, 0xDB)
 TEAL = RGBColor(0x2D, 0x6A, 0x4F)
 ORANGE = RGBColor(0xB8, 0x5C, 0x38)
 GOLD = RGBColor(0xC2, 0x41, 0x0C)
+SLATE = RGBColor(0x5C, 0x3A, 0x6D)
 
 W, H = Inches(13.333), Inches(7.5)
 FONT = "Calibri"
 
 HEADERS = [
-    "Independent variable",
-    "Theoretical definition",
-    "Operational indicators",
-    "Sample item",
-    "Measurement scale",
+    "Variable",
+    "Theoretical Definition",
+    "Operational Indicators",
+    "Sample Item",
+    "Scale",
     "Source(s)",
 ]
 
 # Column widths sum to 12.53 in (0.40 in margins each side)
 COL_W = [
-    Inches(1.55),
-    Inches(2.70),
-    Inches(2.25),
-    Inches(2.70),
-    Inches(1.78),
-    Inches(1.55),
+    Inches(1.80),
+    Inches(2.55),
+    Inches(2.15),
+    Inches(2.50),
+    Inches(1.70),
+    Inches(1.83),
 ]
 
 ROWS = [
     {
         "group": "EKC",
-        "name": "Income (EKC)",
+        "name": "Income",
         "group_label": "Environmental Kuznets Curve",
         "definition": (
-            "Household economic capacity. Under the Environmental Kuznets Curve, "
-            "after a turning point higher income is linked to greater environmental "
-            "concern and to greener consumption, including organic food."
+            "Household income level, proxying the income–environmental-behaviour "
+            "relationship posited by the Kuznets Curve."
         ),
         "indicators": (
-            "• Monthly household income (LKR)\n"
-            "• Income band / quintile\n"
-            "• Capacity to afford organic food"
+            "Monthly household income bracket; per-capita income; self-reported "
+            "income trend over the past 3 years."
         ),
         "item": (
-            "What is your household’s approximate total monthly income "
-            "(Sri Lankan Rupees)?"
+            "“Which of the following best describes your average monthly "
+            "household income?”"
         ),
         "scale": (
-            "Ordinal LKR bands (e.g. below 25,000; 25,000–49,999; "
-            "50,000–99,999; 100,000–149,999; 150,000 and above)."
+            "Ordinal income bands (aligned to DCS HIES 2019 brackets)"
         ),
-        "source": "Grossman & Krueger (1991, 1995); Dinda (2004); Stern (2004)",
+        "source": "Grossman & Krueger (1995); Kim & Kim (2024); Twumasi et al. (2023)",
         "fill": ROW_A,
         "accent": TEAL,
     },
@@ -181,6 +180,35 @@ ROWS = [
         "source": "Schwartz (1992); Schwartz et al. (2012); ESS PVQ-21",
         "fill": ROW_C,
         "accent": GOLD,
+    },
+    {
+        "group": "Policy",
+        "name": "Post-2021 Policy Skepticism",
+        "group_label": "Institutional distrust (Sri Lanka 2021)",
+        "definition": (
+            "Distrust of government-led organic-agriculture policy and organic-food "
+            "claims after Sri Lanka’s 2021 fertiliser ban, its reversal, and the "
+            "ensuing food-security shock."
+        ),
+        "indicators": (
+            "Perceived failure of the 2021 fertiliser/organic policy; distrust of "
+            "post-2021 government organic-agriculture claims; belief that the ban "
+            "harmed food security; reduced confidence in organic labels after the reversal."
+        ),
+        "item": (
+            "“The 2021 fertiliser ban and its later reversal have made me less "
+            "confident in government claims about organic agriculture.”"
+        ),
+        "scale": (
+            "5-point Likert (1 = Strongly disagree; 5 = Strongly agree); "
+            "multi-item mean"
+        ),
+        "source": (
+            "Mohr, Eroğlu & Ellen (1998); Nuttavuthisit & Thøgersen (2017); "
+            "Drechsel et al. (2025)"
+        ),
+        "fill": ROW_D,
+        "accent": SLATE,
     },
 ]
 
@@ -310,13 +338,12 @@ def write_cell(cell, text, size=10, bold=False, color=INK, align=PP_ALIGN.LEFT,
         set_run(run2, second_size, False, second_color, True)
 
 
-def add_table(slide, rows_data):
+def add_table(slide, rows_data, top=Inches(1.18), height=Inches(5.85),
+              name_size=12, body_size=10, header_size=11):
     n_rows = 1 + len(rows_data)
     n_cols = len(HEADERS)
     left = Inches(0.40)
-    top = Inches(1.18)
     width = sum(COL_W, Inches(0))
-    height = Inches(5.85)
     table_shape = slide.shapes.add_table(n_rows, n_cols, left, top, width, height)
     table = table_shape.table
 
@@ -332,7 +359,7 @@ def add_table(slide, rows_data):
     for c, header in enumerate(HEADERS):
         cell = table.cell(0, c)
         write_cell(
-            cell, header, size=11, bold=True, color=WHITE,
+            cell, header, size=header_size, bold=True, color=WHITE,
             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, fill=NAVY,
         )
 
@@ -344,7 +371,7 @@ def add_table(slide, rows_data):
                 write_cell(
                     cell,
                     row["name"],
-                    size=12,
+                    size=name_size,
                     bold=True,
                     color=row["accent"],
                     align=PP_ALIGN.LEFT,
@@ -358,7 +385,7 @@ def add_table(slide, rows_data):
                 write_cell(
                     cell,
                     row[key],
-                    size=10,
+                    size=body_size,
                     bold=False,
                     color=INK,
                     align=PP_ALIGN.LEFT,
@@ -389,49 +416,74 @@ def main():
        "Operationalisation of Constructs",
        size=36, bold=True, color=NAVY, anchor=MSO_ANCHOR.MIDDLE)
     tb(s, Inches(0.7), Inches(3.75), Inches(12.0), Inches(0.9),
-       "Independent variables: Environmental Kuznets Curve and Schwartz’s Value Theory",
+       "Independent variables: Kuznets income, Schwartz values, and post-2021 policy skepticism",
        size=18, color=GREY)
     tb(s, Inches(0.7), Inches(5.55), Inches(12.0), Inches(0.55),
        "Organic food buying in urban and rural Sri Lanka  ·  University of Colombo",
        size=14, color=MID)
     notes(s, (
         "This section shows how each independent variable is turned into something "
-        "we can measure. One table covers income from the Environmental Kuznets Curve "
-        "and four values from Schwartz: security, tradition, benevolence, and power or prestige. "
-        "For each variable the table gives the theoretical definition, the operational "
-        "indicators, a sample questionnaire item, the measurement scale, and the source."
+        "we can measure. The table uses the same six fields for every construct: "
+        "variable, theoretical definition, operational indicators, sample item, scale, "
+        "and source. Income follows the Kuznets Curve. Four values follow Schwartz. "
+        "Post-2021 policy skepticism captures distrust of organic-agriculture policy "
+        "after Sri Lanka’s 2021 fertiliser ban and its reversal."
     ))
 
+    by_name = {row["name"]: row for row in ROWS}
+    structural = [by_name["Income"], by_name["Post-2021 Policy Skepticism"]]
+    schwartz = [
+        by_name["Security"],
+        by_name["Tradition"],
+        by_name["Benevolence"],
+        by_name["Power / prestige"],
+    ]
+
     # -------------------------------------------------------------------------
-    # 2. The single table
+    # 2. Income + Post-2021 Policy Skepticism (same six-column format)
     # -------------------------------------------------------------------------
     s = prs.slides.add_slide(blank)
-    tb(s, Inches(0.40), Inches(0.22), Inches(11.4), Inches(0.42),
+    tb(s, Inches(0.40), Inches(0.22), Inches(12.5), Inches(0.42),
        "Independent variables — operationalisation",
        size=22, bold=True, color=NAVY, anchor=MSO_ANCHOR.MIDDLE)
     tb(s, Inches(0.40), Inches(0.64), Inches(12.5), Inches(0.46),
-       "Each construct is operationalised with a theoretical definition, operational "
-       "indicators, a sample questionnaire item, the measurement scale, and its theoretical source.",
+       "Each construct uses the same fields: theoretical definition, operational "
+       "indicators, sample item, scale, and source.",
        size=12, color=GREY)
 
-    add_table(s, ROWS)
-
+    add_table(s, structural, top=Inches(1.18), height=Inches(5.85),
+              name_size=12, body_size=13, header_size=12)
     notes(s, (
-        "Walk the table by column, not by row. First, theoretical definition: what the "
-        "construct means in the theory. Income is household economic capacity under the "
-        "Environmental Kuznets Curve — after a turning point, higher income should mean "
-        "more environmental concern and more organic buying. Security is safety and "
-        "stability, including food-safety motives. Tradition is respect for custom, which "
-        "may either support or suppress organic buying. Benevolence is care for close others. "
-        "Power or prestige is status and control, and may matter more in Colombo. "
-        "Second, operational indicators: the observable signs we collect. Third, a sample "
-        "item: income is an ordinal LKR band; the four values use first-person adaptations "
-        "of the Portrait Values Questionnaire. Fourth, measurement scale: income bands versus "
-        "the six-point PVQ similarity scale, averaged across items. Fifth, sources: "
-        "Grossman and Krueger, Dinda, and Stern for income; Schwartz 1992 and 2012, and the "
-        "ESS PVQ-21, for the values. Power or prestige is included because it is an "
-        "independent variable in the conceptual framework, even though some outlines list "
-        "only security, tradition, and benevolence under Schwartz."
+        "Income is household income as a proxy for the Kuznets income–environment "
+        "link, measured in DCS HIES 2019 bands. Next to it, in the same columns, is "
+        "post-2021 policy skepticism: distrust of government organic-agriculture "
+        "policy after the April 2021 fertiliser ban, the November 2021 reversal, and "
+        "the food-security shock. Indicators are perceived policy failure, distrust of "
+        "post-2021 organic claims, belief that the ban harmed food security, and weaker "
+        "confidence in organic labels. The sample item is a first-person Likert "
+        "statement. The scale is a five-point agree–disagree mean, adapted from green-"
+        "skepticism work (Mohr, Eroğlu and Ellen, 1998; Nuttavuthisit and Thøgersen, "
+        "2017) and situated in the Sri Lankan 2021 case (Drechsel et al., 2025)."
+    ))
+
+    # -------------------------------------------------------------------------
+    # 3. Schwartz values (same table structure, continued)
+    # -------------------------------------------------------------------------
+    s = prs.slides.add_slide(blank)
+    tb(s, Inches(0.40), Inches(0.22), Inches(12.5), Inches(0.42),
+       "Independent variables — operationalisation (continued)",
+       size=22, bold=True, color=NAVY, anchor=MSO_ANCHOR.MIDDLE)
+    tb(s, Inches(0.40), Inches(0.64), Inches(12.5), Inches(0.46),
+       "Schwartz’s Value Theory: Security, Tradition, Benevolence, and Power / prestige.",
+       size=12, color=GREY)
+
+    add_table(s, schwartz, top=Inches(1.18), height=Inches(5.85),
+              name_size=12, body_size=11, header_size=12)
+    notes(s, (
+        "The four Schwartz values stay in the same six-column table. Security and "
+        "tradition are conservation values; benevolence is self-transcendence; power "
+        "or prestige is self-enhancement. All four use first-person adaptations of the "
+        "ESS Portrait Values Questionnaire on a six-point similarity scale."
     ))
 
     out = "/workspace/presentation/Part_III_Operationalisation_of_Constructs.pptx"
